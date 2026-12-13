@@ -1,0 +1,30 @@
+# Local development database only. The backend and frontend run directly on
+# the host (not in containers) so that code reloads instantly while developing.
+#
+# Values such as ${POSTGRES_USER} are substituted from the ".env" file that
+# sits next to this file.
+
+services:
+  db:
+    image: postgres:16
+    container_name: bookshelf-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      # host:container - the backend connects to localhost:${POSTGRES_PORT}
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Named volume: data survives "docker compose down".
+      # "docker compose down -v" deletes it (full reset).
+      - bookshelf_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  bookshelf_pgdata:
