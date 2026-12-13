@@ -125,3 +125,15 @@ a:hover {
   text-align: center;
   color: var(--color-ink-muted);
 }
+
+/* ---- Small status label, e.g. "Currently reading" ---- */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-tint);
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

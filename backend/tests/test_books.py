@@ -136,7 +136,14 @@ def test_list_is_empty_for_new_user(client: TestClient):
     response = client.get("/api/books")
 
     assert response.status_code == 200
-    assert response.json() == {"items": [], "total": 0, "limit": 20, "offset": 0}
+    assert response.json() == {
+        "items": [],
+        "total": 0,
+        "finished_count": 0,
+        "reading_count": 0,
+        "limit": 20,
+        "offset": 0,
+    }
 
 
 def test_list_orders_by_finish_date_desc_with_undated_last(client: TestClient):
@@ -297,3 +304,124 @@ def test_delete_another_users_book_is_404_and_keeps_it(client: TestClient):
     assert response.status_code == 404
     switch_to(client, "alice")
     assert client.get(f"/api/books/{book['id']}").status_code == 200
+
+
+# --- reading status ("Ongoing") -------------------------------------------------
+
+
+def test_status_defaults_to_finished(client: TestClient):
+    sign_up(client, "alice")
+
+    assert add_book(client)["status"] == "finished"
+
+
+def test_create_a_book_being_read(client: TestClient):
+    sign_up(client, "alice")
+
+    response = client.post(
+        "/api/books", json={"title": "Emma", "author": "Jane Austen", "status": "reading"}
+    )
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "reading"
+    assert response.json()["finished_on"] is None
+
+
+def test_reading_book_cannot_be_created_with_a_finish_date(client: TestClient):
+    sign_up(client, "alice")
+
+    response = client.post("/api/books", json={**DUNE, "status": "reading"})
+
+    assert response.status_code == 422
+    assert client.get("/api/books").json()["total"] == 0
+
+
+@pytest.mark.parametrize("status", ["paused", "", None, 1])
+def test_invalid_status_is_rejected(client: TestClient, status):
+    sign_up(client, "alice")
+
+    response = client.post("/api/books", json={**DUNE, "finished_on": None, "status": status})
+
+    assert response.status_code == 422
+
+
+def test_marking_a_finished_book_as_reading_clears_its_finish_date(client: TestClient):
+    sign_up(client, "alice")
+    book = add_book(client)  # finished on 2026-11-02
+
+    response = client.patch(f"/api/books/{book['id']}", json={"status": "reading"})
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "reading"
+    assert response.json()["finished_on"] is None
+    assert response.json()["rating"] == 5  # untouched
+
+
+def test_reading_book_rejects_a_finish_date_until_marked_finished(client: TestClient):
+    sign_up(client, "alice")
+    book = add_book(client, status="reading", finished_on=None)
+
+    rejected = client.patch(f"/api/books/{book['id']}", json={"finished_on": "2026-12-01"})
+
+    assert rejected.status_code == 422
+    assert rejected.json()["detail"][0]["loc"] == ["body", "finished_on"]
+    assert client.get(f"/api/books/{book['id']}").json()["finished_on"] is None
+
+    finished = client.patch(
+        f"/api/books/{book['id']}", json={"status": "finished", "finished_on": "2026-12-01"}
+    )
+
+    assert finished.status_code == 200
+    assert finished.json()["status"] == "finished"
+    assert finished.json()["finished_on"] == "2026-12-01"
+
+
+def test_patch_cannot_set_reading_and_a_finish_date_together(client: TestClient):
+    sign_up(client, "alice")
+    book = add_book(client)
+
+    response = client.patch(
+        f"/api/books/{book['id']}", json={"status": "reading", "finished_on": "2026-12-01"}
+    )
+
+    assert response.status_code == 422
+    assert client.get(f"/api/books/{book['id']}").json() == book  # unchanged
+
+
+def test_patch_status_null_is_rejected(client: TestClient):
+    sign_up(client, "alice")
+    book = add_book(client)
+
+    assert client.patch(f"/api/books/{book['id']}", json={"status": None}).status_code == 422
+
+
+def test_reading_books_come_first_and_counts_are_split(client: TestClient):
+    sign_up(client, "alice")
+    add_book(client, title="Finished new", finished_on="2026-12-01")
+    add_book(client, title="Reading A", status="reading", finished_on=None)
+    add_book(client, title="Finished undated", finished_on=None)
+    add_book(client, title="Reading B", status="reading", finished_on=None)
+    add_book(client, title="Finished old", finished_on="2025-01-01")
+
+    shelf = client.get("/api/books").json()
+
+    assert [b["title"] for b in shelf["items"]] == [
+        "Reading B",
+        "Reading A",
+        "Finished new",
+        "Finished old",
+        "Finished undated",
+    ]
+    assert (shelf["total"], shelf["finished_count"], shelf["reading_count"]) == (5, 3, 2)
+
+
+def test_counts_cover_the_whole_shelf_not_just_the_page(client: TestClient):
+    sign_up(client, "alice")
+    for n in range(3):
+        add_book(client, title=f"Done {n}")
+    add_book(client, title="Now", status="reading", finished_on=None)
+
+    page = client.get("/api/books", params={"limit": 1, "offset": 2}).json()
+
+    assert len(page["items"]) == 1
+    assert (page["total"], page["finished_count"], page["reading_count"]) == (4, 3, 1)

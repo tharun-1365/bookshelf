@@ -4,6 +4,7 @@ import { createBook, getBook, updateBook, type BookInput } from '../api/books'
 import { ApiError } from '../api/client'
 import { AppHeader } from '../components/AppHeader'
 import { StarPicker } from '../components/StarPicker'
+import { Switch } from '../components/Switch'
 import styles from './BookFormPage.module.css'
 
 type FieldErrors = Partial<Record<'title' | 'author' | 'notes' | 'finished_on' | 'rating', string>>
@@ -41,6 +42,8 @@ export function BookFormPage() {
   const [author, setAuthor] = useState('')
   const [rating, setRating] = useState<number | null>(null)
   const [finishedOn, setFinishedOn] = useState('')
+  // "Ongoing": still reading. Stored as status "reading"; no finish date then.
+  const [ongoing, setOngoing] = useState(false)
   const [notes, setNotes] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
@@ -55,6 +58,7 @@ export function BookFormPage() {
         setTitle(book.title)
         setAuthor(book.author)
         setRating(book.rating)
+        setOngoing(book.status === 'reading')
         setFinishedOn(book.finished_on ?? '')
         setNotes(book.notes ?? '')
         setLoadState('ready')
@@ -83,7 +87,9 @@ export function BookFormPage() {
       author: cleanAuthor,
       rating,
       notes: cleanNotes === '' ? null : cleanNotes,
-      finished_on: finishedOn === '' ? null : finishedOn,
+      status: ongoing ? 'reading' : 'finished',
+      // The date typed earlier stays in the form if the switch is flipped back.
+      finished_on: ongoing || finishedOn === '' ? null : finishedOn,
     }
 
     setSaving(true)
@@ -123,7 +129,7 @@ export function BookFormPage() {
 
         {loadState === 'ready' && (
           <>
-            <h1 className={styles.title}>{isEdit ? 'Edit book' : 'Add a finished book'}</h1>
+            <h1 className={styles.title}>{isEdit ? 'Edit book' : 'Add a book'}</h1>
             <p className={styles.lead}>Only title and author are required.</p>
 
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -175,6 +181,15 @@ export function BookFormPage() {
                 )}
               </div>
 
+              <div className="field">
+                <Switch checked={ongoing} onChange={setOngoing} label="Ongoing" />
+                <p className="hint">
+                  {ongoing
+                    ? 'Marked as currently reading. Switch this off when you finish the book.'
+                    : 'Switch on if you are still reading this book.'}
+                </p>
+              </div>
+
               <div className={styles.pair}>
                 <div className="field">
                   <span className="label" id="rating-label">
@@ -188,20 +203,22 @@ export function BookFormPage() {
                   </p>
                 </div>
 
-                <div className="field">
-                  <label className="label" htmlFor="finished">
-                    Finished on <span className={styles.optional}>(optional)</span>
-                  </label>
-                  <input
-                    id="finished"
-                    className="input"
-                    type="date"
-                    value={finishedOn}
-                    onChange={(e) => setFinishedOn(e.target.value)}
-                    aria-invalid={fieldErrors.finished_on ? true : undefined}
-                  />
-                  {fieldErrors.finished_on && <p className="field-error">{fieldErrors.finished_on}</p>}
-                </div>
+                {!ongoing && (
+                  <div className="field">
+                    <label className="label" htmlFor="finished">
+                      Finished on <span className={styles.optional}>(optional)</span>
+                    </label>
+                    <input
+                      id="finished"
+                      className="input"
+                      type="date"
+                      value={finishedOn}
+                      onChange={(e) => setFinishedOn(e.target.value)}
+                      aria-invalid={fieldErrors.finished_on ? true : undefined}
+                    />
+                    {fieldErrors.finished_on && <p className="field-error">{fieldErrors.finished_on}</p>}
+                  </div>
+                )}
               </div>
 
               <div className="field">

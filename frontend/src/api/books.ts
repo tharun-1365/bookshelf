@@ -1,5 +1,5 @@
 import { api } from './client'
-import type { Book, BookPage } from './types'
+import type { Book, BookPage, BookStatus } from './types'
 
 export const PAGE_SIZE = 20
 
@@ -7,6 +7,7 @@ export const PAGE_SIZE = 20
 export interface BookInput {
   title: string
   author: string
+  status: BookStatus
   rating: number | null
   notes: string | null
   finished_on: string | null

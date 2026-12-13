@@ -20,3 +20,9 @@ export function coverColor(title: string): string {
   }
   return `var(--cover-${(hash % COVER_COUNT) + 1})`
 }
+
+/** "3 books finished", plus " · 1 reading" only when something is being read. */
+export function shelfSummary(finished: number, reading: number): string {
+  const done = `${finished} ${finished === 1 ? 'book' : 'books'} finished`
+  return reading > 0 ? `${done} · ${reading} reading` : done
+}

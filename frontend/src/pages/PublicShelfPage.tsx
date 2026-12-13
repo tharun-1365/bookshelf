@@ -5,7 +5,7 @@ import { getPublicShelf } from '../api/public'
 import type { PublicBook } from '../api/types'
 import { useAuth } from '../auth/AuthContext'
 import { BookCover } from '../components/BookCover'
-import { formatDate } from '../components/format'
+import { formatDate, shelfSummary } from '../components/format'
 import { LogoMark } from '../components/Logo'
 import { Stars } from '../components/Stars'
 import styles from './PublicShelfPage.module.css'
@@ -31,6 +31,8 @@ function PublicShelfView({ username }: { username: string }) {
   const [state, setState] = useState<LoadState>('loading')
   const [books, setBooks] = useState<PublicBook[]>([])
   const [total, setTotal] = useState(0)
+  const [finishedCount, setFinishedCount] = useState(0)
+  const [readingCount, setReadingCount] = useState(0)
   const [loadingMore, setLoadingMore] = useState(false)
   const [copied, setCopied] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -42,6 +44,8 @@ function PublicShelfView({ username }: { username: string }) {
         if (cancelled) return
         setBooks(shelf.items)
         setTotal(shelf.total)
+        setFinishedCount(shelf.finished_count)
+        setReadingCount(shelf.reading_count)
         setState('ready')
       })
       .catch((cause: unknown) => {
@@ -60,6 +64,8 @@ function PublicShelfView({ username }: { username: string }) {
       const shelf = await getPublicShelf(username, books.length)
       setBooks((current) => [...current, ...shelf.items])
       setTotal(shelf.total)
+      setFinishedCount(shelf.finished_count)
+      setReadingCount(shelf.reading_count)
     } catch {
       setNotice('Could not load more books.')
     } finally {
@@ -136,7 +142,7 @@ function PublicShelfView({ username }: { username: string }) {
                 <div>
                   <h1 className={styles.name}>{username}'s shelf</h1>
                   <p className={styles.sub}>
-                    @{username} · {total} {total === 1 ? 'book' : 'books'} finished
+                    @{username} · {shelfSummary(finishedCount, readingCount)}
                   </p>
                 </div>
               </div>
@@ -152,12 +158,12 @@ function PublicShelfView({ username }: { username: string }) {
             )}
 
             {books.length === 0 ? (
-              <p className="page-status">No finished books on this shelf yet.</p>
+              <p className="page-status">No books on this shelf yet.</p>
             ) : (
               <>
                 <div className={styles.listHead}>
-                  <h2 className={styles.listLabel}>Finished books</h2>
-                  <p className={styles.muted}>Most recently finished first</p>
+                  <h2 className={styles.listLabel}>Books</h2>
+                  <p className={styles.muted}>Currently reading first, then most recently finished</p>
                 </div>
                 <ul className={styles.grid}>
                   {books.map((book) => (
@@ -166,11 +172,20 @@ function PublicShelfView({ username }: { username: string }) {
                       <div>
                         <h3 className={styles.bookTitle}>{book.title}</h3>
                         <p className={styles.muted}>{book.author}</p>
-                        <p className={styles.meta}>
-                          <Stars rating={book.rating} />
-                        </p>
-                        {book.finished_on && (
-                          <p className={styles.metaLine}>Finished {formatDate(book.finished_on)}</p>
+                        {/* No rating: show nothing at all, not "Not rated". */}
+                        {book.rating !== null && (
+                          <p className={styles.meta}>
+                            <Stars rating={book.rating} />
+                          </p>
+                        )}
+                        {book.status === 'reading' ? (
+                          <p className={styles.metaLine}>
+                            <span className="badge">Currently reading</span>
+                          </p>
+                        ) : (
+                          book.finished_on && (
+                            <p className={styles.metaLine}>Finished {formatDate(book.finished_on)}</p>
+                          )
                         )}
                       </div>
                     </li>

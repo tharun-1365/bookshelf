@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
 import styles from './SharePanel.module.css'
+import { Switch } from './Switch'
 
 /** Public link, copy button, and the public/hidden switch for the owner. */
 export function SharePanel() {
@@ -53,19 +54,12 @@ export function SharePanel() {
         )}
       </div>
       <div className={styles.controls}>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isPublic}
-          className={styles.switch}
-          onClick={toggle}
+        <Switch
+          checked={isPublic}
+          onChange={toggle}
           disabled={busy}
-        >
-          <span aria-hidden="true" className={styles.track} data-on={isPublic}>
-            <span className={styles.knob} />
-          </span>
-          {isPublic ? 'Visible to anyone with the link' : 'Hidden from everyone but you'}
-        </button>
+          label={isPublic ? 'Visible to anyone with the link' : 'Hidden from everyone but you'}
+        />
         <button type="button" className="btn btn-outline" onClick={copy} disabled={!isPublic}>
           {copied ? 'Copied' : 'Copy link'}
         </button>

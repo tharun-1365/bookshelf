@@ -3,8 +3,8 @@
 Live: https://bookshelf-zngu.onrender.com (free plan: the first visit after
 15 idle minutes takes about a minute to wake)
 
-A website where a user records the books they have finished (rating, notes,
-finish date) and shares a public, read-only shelf page.
+A website where a user records the books they are reading or have finished
+(rating, notes, finish date) and shares a public, read-only shelf page.
 
 ## Stack
 
@@ -27,12 +27,14 @@ bookshelf/
     ├── alembic/
     │   ├── env.py         connects Alembic to the app's engine + models
     │   └── versions/      migration scripts, applied in order
+    │                      0001 tables, 0002 reading status
     ├── app/
     │   ├── main.py        FastAPI app, mounts routers under /api
     │   ├── config.py      settings loaded from .env
     │   ├── db.py          engine, Base, per-request session
     │   ├── security.py    password hashing (argon2id), JWT create/verify
     │   ├── deps.py        get_current_user dependency (protects endpoints)
+    │   ├── shelf.py       shelf query shared by private and public endpoints
     │   ├── models/        ORM models: User, ShelfEntry
     │   ├── schemas/       request/response shapes (pydantic)
     │   └── routers/
@@ -189,7 +191,7 @@ applies pending migrations, then serves the site.
 | GET    | /api/auth/me       | cookie | the logged-in user                    |
 | PATCH  | /api/auth/me       | cookie | switch the shelf public / hidden      |
 | GET    | /api/books         | cookie | own shelf, paged (?limit=&offset=)    |
-| POST   | /api/books         | cookie | add a finished book                   |
+| POST   | /api/books         | cookie | add a book (`status`: reading/finished) |
 | GET    | /api/books/{id}    | cookie | one own entry                         |
 | PATCH  | /api/books/{id}    | cookie | edit sent fields; null clears a field |
 | DELETE | /api/books/{id}    | cookie | remove an entry                       |
@@ -200,6 +202,10 @@ Book endpoints only ever touch the caller's own entries; another user's
 entry id answers 404, the same as an id that does not exist.
 The public shelf never returns email or notes; a hidden shelf answers 404,
 the same as an unknown username.
+
+Each book has a `status`: `finished` (default) or `reading` ("Ongoing" in the
+UI). A book being read has no finish date; the database enforces this. Shelves
+list books being read first, and report `finished_count` and `reading_count`.
 
 ## Run the tests
 

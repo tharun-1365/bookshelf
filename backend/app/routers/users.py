@@ -3,11 +3,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from app.deps import DbSession
-from app.models import ShelfEntry, User
+from app.models import User
 from app.schemas.public import PublicShelf
+from app.shelf import load_shelf
 
 router = APIRouter(prefix="/users", tags=["public"])
 
@@ -25,15 +26,13 @@ def public_shelf(
     if user is None or not user.shelf_public:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="shelf not found")
 
-    owned = ShelfEntry.user_id == user.id
-    total = db.scalar(select(func.count()).select_from(ShelfEntry).where(owned))
-    items = db.scalars(
-        select(ShelfEntry)
-        .where(owned)
-        .order_by(ShelfEntry.finished_on.desc().nulls_last(), ShelfEntry.id.desc())
-        .limit(limit)
-        .offset(offset)
-    ).all()
+    shelf = load_shelf(db, user.id, limit, offset)
     return PublicShelf(
-        username=user.username, items=items, total=total, limit=limit, offset=offset
+        username=user.username,
+        items=shelf.items,
+        total=shelf.total,
+        finished_count=shelf.finished_count,
+        reading_count=shelf.reading_count,
+        limit=limit,
+        offset=offset,
     )

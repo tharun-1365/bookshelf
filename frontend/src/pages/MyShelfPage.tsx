@@ -4,7 +4,7 @@ import { deleteBook, listBooks } from '../api/books'
 import { ApiError } from '../api/client'
 import type { Book } from '../api/types'
 import { AppHeader } from '../components/AppHeader'
-import { coverColor, formatDate } from '../components/format'
+import { coverColor, formatDate, shelfSummary } from '../components/format'
 import { SharePanel } from '../components/SharePanel'
 import { Stars } from '../components/Stars'
 import styles from './MyShelfPage.module.css'
@@ -65,7 +65,13 @@ function BookRow({ book, onDeleted }: BookRowProps) {
         <p>
           <Stars rating={book.rating} />
         </p>
-        <p>{book.finished_on ? `Finished ${formatDate(book.finished_on)}` : 'No finish date'}</p>
+        {book.status === 'reading' ? (
+          <p>
+            <span className="badge">Currently reading</span>
+          </p>
+        ) : (
+          <p>{book.finished_on ? `Finished ${formatDate(book.finished_on)}` : 'No finish date'}</p>
+        )}
       </div>
       <div className={styles.noteBlock}>
         {book.notes ? (
@@ -122,6 +128,8 @@ export function MyShelfPage() {
   const [state, setState] = useState<LoadState>('loading')
   const [books, setBooks] = useState<Book[]>([])
   const [total, setTotal] = useState(0)
+  const [finishedCount, setFinishedCount] = useState(0)
+  const [readingCount, setReadingCount] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -134,6 +142,8 @@ export function MyShelfPage() {
         if (cancelled) return
         setBooks(page.items)
         setTotal(page.total)
+        setFinishedCount(page.finished_count)
+        setReadingCount(page.reading_count)
         setState('ready')
       })
       .catch((cause: unknown) => {
@@ -153,8 +163,14 @@ export function MyShelfPage() {
   }
 
   function handleDeleted(id: number) {
+    const removed = books.find((book) => book.id === id)
     setBooks((current) => current.filter((book) => book.id !== id))
     setTotal((count) => count - 1)
+    if (removed?.status === 'reading') {
+      setReadingCount((count) => count - 1)
+    } else {
+      setFinishedCount((count) => count - 1)
+    }
   }
 
   async function showMore() {
@@ -164,6 +180,8 @@ export function MyShelfPage() {
       const page = await listBooks(books.length)
       setBooks((current) => [...current, ...page.items])
       setTotal(page.total)
+      setFinishedCount(page.finished_count)
+      setReadingCount(page.reading_count)
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : 'Could not load more books.')
     } finally {
@@ -179,9 +197,7 @@ export function MyShelfPage() {
           <div>
             <h1 className={styles.pageTitle}>My shelf</h1>
             {state === 'ready' && (
-              <p className={styles.count}>
-                {total} {total === 1 ? 'book' : 'books'} finished
-              </p>
+              <p className={styles.count}>{shelfSummary(finishedCount, readingCount)}</p>
             )}
           </div>
           <Link to="/shelf/new" className="btn btn-primary">
@@ -219,7 +235,7 @@ export function MyShelfPage() {
         {state === 'ready' && books.length === 0 && (
           <section className={styles.empty}>
             <h2 className={styles.emptyTitle}>No books on your shelf yet</h2>
-            <p className={styles.muted}>Books you finish will be listed here, most recent first.</p>
+            <p className={styles.muted}>Books you are reading or have finished will be listed here.</p>
             <p>
               <Link to="/shelf/new" className="btn btn-outline">
                 Add your first book
@@ -231,8 +247,8 @@ export function MyShelfPage() {
         {state === 'ready' && books.length > 0 && (
           <section className={styles.card}>
             <div className={styles.cardHead}>
-              <h2 className={styles.cardLabel}>Finished books</h2>
-              <p className={styles.muted}>Most recently finished first</p>
+              <h2 className={styles.cardLabel}>Books</h2>
+              <p className={styles.muted}>Currently reading first, then most recently finished</p>
             </div>
             <ul className={styles.list}>
               {books.map((book) => (

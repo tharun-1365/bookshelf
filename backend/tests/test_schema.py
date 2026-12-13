@@ -117,3 +117,40 @@ def test_deleting_user_cascades_to_entries(db: Session):
         text("SELECT count(*) FROM shelf_entries WHERE user_id = :id"), {"id": user_id}
     ).scalar_one()
     assert remaining == 0
+
+
+def test_new_entry_defaults_to_finished(db: Session):
+    user = make_user()
+    user.shelf_entries.append(ShelfEntry(title="T", author="A"))
+    db.add(user)
+    db.commit()
+    db.refresh(user.shelf_entries[0])
+
+    assert user.shelf_entries[0].status == "finished"
+
+
+def test_unknown_status_rejected_by_database(db: Session):
+    user = make_user()
+    user.shelf_entries.append(ShelfEntry(title="T", author="A", status="paused"))
+    db.add(user)
+    with pytest.raises(IntegrityError, match="status_valid"):
+        db.commit()
+
+
+def test_reading_entry_with_finish_date_rejected_by_database(db: Session):
+    user = make_user()
+    user.shelf_entries.append(
+        ShelfEntry(title="T", author="A", status="reading", finished_on=date(2026, 1, 1))
+    )
+    db.add(user)
+    with pytest.raises(IntegrityError, match="reading_has_no_finish_date"):
+        db.commit()
+
+
+def test_reading_entry_without_finish_date_allowed(db: Session):
+    user = make_user()
+    user.shelf_entries.append(ShelfEntry(title="T", author="A", status="reading"))
+    db.add(user)
+    db.commit()
+
+    assert user.shelf_entries[0].finished_on is None

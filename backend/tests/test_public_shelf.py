@@ -53,8 +53,23 @@ def test_public_shelf_never_exposes_private_fields(client: TestClient):
 
     response = as_visitor(client).get("/api/users/alice/shelf")
 
-    assert set(response.json()) == {"username", "items", "total", "limit", "offset"}
-    assert set(response.json()["items"][0]) == {"id", "title", "author", "rating", "finished_on"}
+    assert set(response.json()) == {
+        "username",
+        "items",
+        "total",
+        "finished_count",
+        "reading_count",
+        "limit",
+        "offset",
+    }
+    assert set(response.json()["items"][0]) == {
+        "id",
+        "title",
+        "author",
+        "status",
+        "rating",
+        "finished_on",
+    }
     raw = response.text
     assert SECRET_NOTE not in raw
     assert "alice@example.com" not in raw
@@ -94,6 +109,20 @@ def test_public_shelf_shows_only_that_users_books(client: TestClient):
     alice = as_visitor(client).get("/api/users/alice/shelf").json()
 
     assert [b["title"] for b in alice["items"]] == ["Alice's book"]
+
+
+def test_public_shelf_shows_reading_books_first_with_split_counts(client: TestClient):
+    sign_up(client, "alice")
+    add_book(client, title="Done", finished_on="2026-11-02")
+    add_book(client, title="In progress", status="reading")
+
+    shelf = as_visitor(client).get("/api/users/alice/shelf").json()
+
+    assert [(b["title"], b["status"]) for b in shelf["items"]] == [
+        ("In progress", "reading"),
+        ("Done", "finished"),
+    ]
+    assert (shelf["total"], shelf["finished_count"], shelf["reading_count"]) == (2, 1, 1)
 
 
 # --- ordering and paging ------------------------------------------------------

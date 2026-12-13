@@ -8,6 +8,8 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict
 
+from app.schemas.book import Status
+
 
 class PublicBook(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -15,6 +17,7 @@ class PublicBook(BaseModel):
     id: int
     title: str
     author: str
+    status: Status
     rating: int | None
     finished_on: date | None
 
@@ -23,5 +26,7 @@ class PublicShelf(BaseModel):
     username: str
     items: list[PublicBook]
     total: int
+    finished_count: int
+    reading_count: int
     limit: int
     offset: int

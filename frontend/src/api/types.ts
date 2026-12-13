@@ -8,10 +8,14 @@ export interface User {
   created_at: string
 }
 
+/** "reading" is labelled "Ongoing" / "Currently reading" in the UI. */
+export type BookStatus = 'reading' | 'finished'
+
 export interface Book {
   id: number
   title: string
   author: string
+  status: BookStatus
   rating: number | null
   notes: string | null
   /** ISO date, e.g. "2026-11-02" */
@@ -22,7 +26,10 @@ export interface Book {
 
 export interface BookPage {
   items: Book[]
+  /** All entries on the shelf (finished + reading), not just this page. */
   total: number
+  finished_count: number
+  reading_count: number
   limit: number
   offset: number
 }
@@ -32,6 +39,7 @@ export interface PublicBook {
   id: number
   title: string
   author: string
+  status: BookStatus
   rating: number | null
   finished_on: string | null
 }
@@ -40,6 +48,8 @@ export interface PublicShelf {
   username: string
   items: PublicBook[]
   total: number
+  finished_count: number
+  reading_count: number
   limit: number
   offset: number
 }
