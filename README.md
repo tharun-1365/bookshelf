@@ -27,13 +27,20 @@ bookshelf/
     │   ├── main.py        FastAPI app, mounts routers under /api
     │   ├── config.py      settings loaded from .env
     │   ├── db.py          engine, Base, per-request session
+    │   ├── security.py    password hashing (argon2id), JWT create/verify
+    │   ├── deps.py        get_current_user dependency (protects endpoints)
     │   ├── models/        ORM models: User, ShelfEntry
+    │   ├── schemas/       request/response shapes (pydantic)
     │   └── routers/
-    │       └── health.py  GET /api/health
+    │       ├── health.py  GET /api/health
+    │       ├── auth.py    register, login, logout, me
+    │       └── books.py   the logged-in user's shelf (CRUD)
     └── tests/
         ├── conftest.py    fixtures: rolled-back DB session, HTTP client
         ├── test_health.py
-        └── test_schema.py
+        ├── test_schema.py
+        ├── test_auth.py
+        └── test_books.py
 ```
 
 ## Prerequisites
@@ -49,6 +56,8 @@ cd D:\bookshelf
 
 # 1. Environment file
 copy .env.example .env
+#    Then generate a signing secret and paste it into .env as JWT_SECRET=<value>
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 # 2. Start PostgreSQL (downloads the image on first run)
 docker compose up -d
@@ -77,6 +86,25 @@ uvicorn app.main:app --reload
 
 - Health check: http://localhost:8000/api/health
 - Interactive API docs (Swagger UI): http://localhost:8000/docs
+
+## API so far
+
+| Method | Path               | Auth   | Purpose                               |
+|--------|--------------------|--------|---------------------------------------|
+| GET    | /api/health        | none   | API + database liveness               |
+| POST   | /api/auth/register | none   | create account, sets session cookie   |
+| POST   | /api/auth/login    | none   | verify password, sets session cookie  |
+| POST   | /api/auth/logout   | none   | clears session cookie                 |
+| GET    | /api/auth/me       | cookie | the logged-in user                    |
+| GET    | /api/books         | cookie | own shelf, paged (?limit=&offset=)    |
+| POST   | /api/books         | cookie | add a finished book                   |
+| GET    | /api/books/{id}    | cookie | one own entry                         |
+| PATCH  | /api/books/{id}    | cookie | edit sent fields; null clears a field |
+| DELETE | /api/books/{id}    | cookie | remove an entry                       |
+
+The session is a signed JWT stored in an httpOnly, SameSite=Lax cookie.
+Book endpoints only ever touch the caller's own entries; another user's
+entry id answers 404, the same as an id that does not exist.
 
 ## Run the tests
 
@@ -116,8 +144,8 @@ docker exec -it bookshelf-db psql -U bookshelf -d bookshelf   # SQL prompt
 - [x] Step 1 - project skeleton + database container
 - [x] Step 2 - backend skeleton + health endpoint
 - [x] Step 3 - schema + migrations (Alembic)
-- [ ] Step 4 - authentication
-- [ ] Step 5 - shelf CRUD
+- [x] Step 4 - authentication
+- [x] Step 5 - shelf CRUD
 - [ ] Step 6 - public shelf endpoint
 - [ ] Step 7 - frontend skeleton
 - [ ] Step 8 - frontend shelf pages
