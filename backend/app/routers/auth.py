@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from app.config import get_settings
 from app.deps import ACCESS_TOKEN_COOKIE, CurrentUser, DbSession
 from app.models import User
-from app.schemas.auth import LoginRequest, RegisterRequest, UserOut
+from app.schemas.auth import LoginRequest, RegisterRequest, UserOut, UserUpdate
 from app.security import create_access_token, hash_password, verify_password_or_dummy
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -86,4 +86,12 @@ def logout(response: Response) -> None:
 
 @router.get("/me", response_model=UserOut)
 def me(current_user: CurrentUser) -> User:
+    return current_user
+
+
+@router.patch("/me", response_model=UserOut)
+def update_me(body: UserUpdate, current_user: CurrentUser, db: DbSession) -> User:
+    current_user.shelf_public = body.shelf_public
+    db.commit()
+    db.refresh(current_user)
     return current_user

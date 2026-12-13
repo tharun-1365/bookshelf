@@ -56,6 +56,12 @@ class LoginRequest(BaseModel):
         return value.lower()
 
 
+class UserUpdate(BaseModel):
+    """PATCH body for the logged-in user's own settings."""
+
+    shelf_public: bool
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

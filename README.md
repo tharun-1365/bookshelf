@@ -34,13 +34,15 @@ bookshelf/
     │   └── routers/
     │       ├── health.py  GET /api/health
     │       ├── auth.py    register, login, logout, me
-    │       └── books.py   the logged-in user's shelf (CRUD)
+    │       ├── books.py   the logged-in user's shelf (CRUD)
+    │       └── users.py   public read-only shelf
     └── tests/
         ├── conftest.py    fixtures: rolled-back DB session, HTTP client
         ├── test_health.py
         ├── test_schema.py
         ├── test_auth.py
-        └── test_books.py
+        ├── test_books.py
+        └── test_public_shelf.py
 ```
 
 ## Prerequisites
@@ -96,15 +98,19 @@ uvicorn app.main:app --reload
 | POST   | /api/auth/login    | none   | verify password, sets session cookie  |
 | POST   | /api/auth/logout   | none   | clears session cookie                 |
 | GET    | /api/auth/me       | cookie | the logged-in user                    |
+| PATCH  | /api/auth/me       | cookie | switch the shelf public / hidden      |
 | GET    | /api/books         | cookie | own shelf, paged (?limit=&offset=)    |
 | POST   | /api/books         | cookie | add a finished book                   |
 | GET    | /api/books/{id}    | cookie | one own entry                         |
 | PATCH  | /api/books/{id}    | cookie | edit sent fields; null clears a field |
 | DELETE | /api/books/{id}    | cookie | remove an entry                       |
+| GET    | /api/users/{username}/shelf | none | public shelf: title, author, rating, finish date |
 
 The session is a signed JWT stored in an httpOnly, SameSite=Lax cookie.
 Book endpoints only ever touch the caller's own entries; another user's
 entry id answers 404, the same as an id that does not exist.
+The public shelf never returns email or notes; a hidden shelf answers 404,
+the same as an unknown username.
 
 ## Run the tests
 
@@ -146,7 +152,7 @@ docker exec -it bookshelf-db psql -U bookshelf -d bookshelf   # SQL prompt
 - [x] Step 3 - schema + migrations (Alembic)
 - [x] Step 4 - authentication
 - [x] Step 5 - shelf CRUD
-- [ ] Step 6 - public shelf endpoint
+- [x] Step 6 - public shelf endpoint
 - [ ] Step 7 - frontend skeleton
 - [ ] Step 8 - frontend shelf pages
 - [ ] Step 9 - hardening
