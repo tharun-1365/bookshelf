@@ -24,6 +24,10 @@ class Settings(BaseSettings):
         env_file=ROOT_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",  # .env may hold variables this class does not use
+        # Validation errors normally echo the offending input. Here the input
+        # is secrets (database URL, signing key), and start-up errors end up
+        # in the host's logs, so keep the values out of the message.
+        hide_input_in_errors=True,
     )
 
     # --- Database: two ways to configure it ---

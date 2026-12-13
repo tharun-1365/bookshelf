@@ -56,3 +56,13 @@ def test_no_database_configuration_is_rejected(monkeypatch: pytest.MonkeyPatch):
 
     with pytest.raises(ValidationError, match="database not configured"):
         make()
+
+
+def test_validation_errors_do_not_echo_secret_values():
+    secret_url = "postgresql://owner:TOP-SECRET-PASSWORD@db.example/shelf"
+
+    with pytest.raises(ValidationError) as failure:
+        Settings(_env_file=None, DATABASE_URL=secret_url, jwt_secret="too-short")
+
+    assert "TOP-SECRET-PASSWORD" not in str(failure.value)
+    assert "too-short" not in str(failure.value)

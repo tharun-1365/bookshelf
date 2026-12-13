@@ -1,5 +1,8 @@
 # Bookshelf
 
+Live: https://bookshelf-zngu.onrender.com (free plan: the first visit after
+15 idle minutes takes about a minute to wake)
+
 A website where a user records the books they have finished (rating, notes,
 finish date) and shares a public, read-only shelf page.
 
@@ -242,4 +245,4 @@ docker exec -it bookshelf-db psql -U bookshelf -d bookshelf   # SQL prompt
 - [x] Step 7 - frontend skeleton (sign in, create account, read-only shelf)
 - [x] Step 8 - frontend shelf pages (add, edit, delete, public page, visibility)
 - [ ] Step 9 - hardening
-- [ ] Step 10 - deployment (container ready; hosting pending)
+- [x] Step 10 - deployment (Render + Neon)
