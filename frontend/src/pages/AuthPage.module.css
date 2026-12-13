@@ -1,0 +1,109 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* Left: dark panel */
+.pitch {
+  flex: 1 1 420px;
+  padding: 48px 56px;
+  background: var(--color-panel-dark);
+  color: var(--color-on-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+}
+.pitchBody {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 460px;
+}
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.2vw, 52px);
+  line-height: 1.08;
+  font-weight: 600;
+}
+.points {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 17px;
+  color: var(--color-on-dark-muted);
+}
+.pitchFoot {
+  font-size: 14px;
+  color: var(--color-on-dark-muted);
+}
+
+/* Right: form */
+.formSide {
+  flex: 1 1 420px;
+  padding: 48px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.formBox {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--color-divider);
+}
+.tab {
+  flex: 1 1 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.tab:hover {
+  color: var(--color-ink);
+}
+.tab[aria-current='page'] {
+  background: var(--color-surface);
+}
+.formTitle {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@media (max-width: 600px) {
+  .pitch {
+    padding: 32px 24px;
+    gap: 24px;
+  }
+}

@@ -1,0 +1,126 @@
+.main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.count,
+.muted {
+  color: var(--color-ink-muted);
+}
+.muted {
+  font-size: 14px;
+}
+
+.card {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.cardHead,
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 16px 24px;
+}
+.cardFoot {
+  border-top: 1px solid var(--color-divider);
+}
+.cardLabel {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--color-divider);
+}
+.swatch {
+  width: 44px;
+  height: 64px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.titleBlock {
+  flex: 2 1 220px;
+  min-width: 0;
+}
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.metaBlock {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--color-ink-muted);
+}
+.noteBlock {
+  flex: 3 1 260px;
+  min-width: 0;
+}
+.note {
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-ink-muted);
+  overflow-wrap: anywhere;
+}
+.lock {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.empty {
+  padding: 56px 24px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-border-strong);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.emptyTitle {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+}
+.errorBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}

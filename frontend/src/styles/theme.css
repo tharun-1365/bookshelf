@@ -1,0 +1,49 @@
+/*
+  Design tokens: every colour, font and radius used by the app.
+  Restyling the site starts (and mostly ends) in this file.
+*/
+:root {
+  /* Surfaces */
+  --color-ground: #f5f6f2;
+  --color-surface: #ffffff;
+  --color-surface-tint: #e9eee6;
+  --color-panel-dark: #143f30;
+
+  /* Text */
+  --color-ink: #15201b;
+  --color-ink-muted: #55615b;
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #dce7e1;
+
+  /* Accent and states */
+  --color-accent: #1d5a44;
+  --color-accent-hover: #123b2c;
+  --color-star: #8a5a00;
+  --color-danger: #8c1d18;
+  --color-danger-surface: #fbeceb;
+
+  /* Lines */
+  --color-border: #d5dad1;
+  --color-border-strong: #8d968f;
+  --color-divider: #e3e6df;
+
+  /* Typographic cover swatches (books have no cover images yet) */
+  --cover-1: #1d5a44;
+  --cover-2: #23395b;
+  --cover-3: #7a2e2e;
+  --cover-4: #3d3d3d;
+  --cover-5: #5b3a6b;
+  --cover-6: #8a5a14;
+  --cover-7: #2f4f4f;
+  --cover-8: #8b3a1e;
+
+  /* Type */
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --content-width: 1120px;
+}

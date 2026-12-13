@@ -7,7 +7,7 @@ finish date) and shares a public, read-only shelf page.
 
 | Layer    | Technology                                   |
 |----------|----------------------------------------------|
-| Frontend | React + TypeScript, built with Vite (step 7) |
+| Frontend | React 19 + TypeScript, built with Vite 8     |
 | Backend  | FastAPI (Python), SQLAlchemy 2               |
 | Database | PostgreSQL 16 (Docker container in dev)      |
 
@@ -17,6 +17,7 @@ finish date) and shares a public, read-only shelf page.
 bookshelf/
 ├── docker-compose.yml     PostgreSQL container for local development
 ├── .env.example           template for .env (copy it, do not commit .env)
+├── frontend/              React app (see "Frontend" below)
 └── backend/
     ├── requirements.txt   pinned Python dependencies
     ├── alembic.ini        Alembic configuration
@@ -47,6 +48,7 @@ bookshelf/
 
 ## Prerequisites
 
+- Node.js 22+ (frontend)
 - Python 3.11+
 - Docker Desktop (running)
 - Git
@@ -88,6 +90,49 @@ uvicorn app.main:app --reload
 
 - Health check: http://localhost:8000/api/health
 - Interactive API docs (Swagger UI): http://localhost:8000/docs
+
+## Frontend
+
+```
+frontend/
+├── index.html             single HTML page; React mounts into #root
+├── vite.config.ts         dev server + proxy: /api -> http://127.0.0.1:8000
+├── package.json           dependencies and scripts
+└── src/
+    ├── main.tsx           entry: mounts <App />
+    ├── App.tsx            route table
+    ├── styles/
+    │   ├── theme.css      design tokens: all colours, fonts, radii
+    │   └── global.css     base styles, buttons, form fields
+    ├── api/               the only code that calls the backend
+    │   ├── client.ts      fetch wrapper, ApiError
+    │   ├── auth.ts        login, register, logout, current user
+    │   ├── books.ts       shelf requests
+    │   └── types.ts       TypeScript shapes of API responses
+    ├── auth/
+    │   ├── AuthContext.ts   useAuth() hook
+    │   ├── AuthProvider.tsx holds the logged-in user for the whole app
+    │   └── guards.tsx       RequireAuth / GuestOnly route wrappers
+    ├── components/        AppHeader, Logo, Stars, formatting helpers
+    └── pages/             AuthPage, MyShelfPage, NotFoundPage
+```
+
+First-time setup and run (third terminal; database and backend must be running):
+
+```powershell
+cd D:\bookshelf\frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The browser only talks to port 5173; the dev
+server forwards `/api/*` to the backend on port 8000.
+
+| Script            | Purpose                                         |
+|-------------------|-------------------------------------------------|
+| `npm run dev`     | dev server with hot reload                      |
+| `npm run build`   | type-check, then production bundle into `dist/` |
+| `npm run lint`    | static checks (oxlint)                          |
 
 ## API so far
 
@@ -153,7 +198,7 @@ docker exec -it bookshelf-db psql -U bookshelf -d bookshelf   # SQL prompt
 - [x] Step 4 - authentication
 - [x] Step 5 - shelf CRUD
 - [x] Step 6 - public shelf endpoint
-- [ ] Step 7 - frontend skeleton
+- [x] Step 7 - frontend skeleton (sign in, create account, read-only shelf)
 - [ ] Step 8 - frontend shelf pages
 - [ ] Step 9 - hardening
 - [ ] Step 10 - deployment
