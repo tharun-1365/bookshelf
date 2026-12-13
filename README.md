@@ -140,6 +140,29 @@ server forwards `/api/*` to the backend on port 8000.
 | `npm run build`   | type-check, then production bundle into `dist/` |
 | `npm run lint`    | static checks (oxlint)                          |
 
+## Production build (one container)
+
+In production there is no Vite dev server. One image builds the React app and
+runs FastAPI, which serves both the pages and `/api` from a single origin.
+
+| Variable       | Purpose                                                    |
+|----------------|------------------------------------------------------------|
+| `DATABASE_URL` | hosted PostgreSQL connection string (replaces `POSTGRES_*`) |
+| `JWT_SECRET`   | token signing key, 32+ characters                          |
+| `COOKIE_SECURE`| `true` on HTTPS (image default)                            |
+| `FRONTEND_DIST`| folder with the built frontend (set by the image)          |
+| `PORT`         | port to listen on (set by most hosts; default 8000)        |
+
+Rehearse it locally against the development database:
+
+```powershell
+cd D:\bookshelf
+docker compose --profile prod up --build app
+```
+
+Then open http://localhost:8080 (stop with Ctrl+C). On start the container
+applies pending migrations, then serves the site.
+
 ## API so far
 
 | Method | Path               | Auth   | Purpose                               |
@@ -207,4 +230,4 @@ docker exec -it bookshelf-db psql -U bookshelf -d bookshelf   # SQL prompt
 - [x] Step 7 - frontend skeleton (sign in, create account, read-only shelf)
 - [x] Step 8 - frontend shelf pages (add, edit, delete, public page, visibility)
 - [ ] Step 9 - hardening
-- [ ] Step 10 - deployment
+- [ ] Step 10 - deployment (container ready; hosting pending)
