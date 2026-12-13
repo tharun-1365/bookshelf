@@ -1,4 +1,10 @@
-"""Health check: proves the API process is up AND can reach the database."""
+"""Health endpoints.
+
+/api/live    liveness: the process is up. No database call, so the hosting
+             platform's frequent probe neither wakes a sleeping database nor
+             restarts the app because of a brief database hiccup.
+/api/health  readiness: the process is up AND can reach the database.
+"""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import text
@@ -8,6 +14,11 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 
 router = APIRouter(tags=["health"])
+
+
+@router.get("/live")
+def live() -> dict[str, str]:
+    return {"status": "ok"}
 
 
 @router.get("/health")

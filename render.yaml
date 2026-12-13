@@ -1,0 +1,22 @@
+# Render Blueprint: tells Render how to build and run this repository.
+# In the Render dashboard: New > Blueprint > pick this repository.
+# Reference: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: bookshelf
+    runtime: docker          # build the image from ./Dockerfile
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free               # sleeps after 15 idle minutes, wakes on request
+    region: singapore        # keep the app next to the database (Neon: Singapore)
+    healthCheckPath: /api/live
+    envVars:
+      # Connection string of the hosted PostgreSQL (Neon). "sync: false" means
+      # the value is typed into the Render dashboard and never stored in git.
+      - key: DATABASE_URL
+        sync: false
+      # Token signing key. Render generates a random 256-bit value once and
+      # keeps it; nobody needs to see or copy it.
+      - key: JWT_SECRET
+        generateValue: true
