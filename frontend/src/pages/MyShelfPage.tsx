@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { listBooks } from '../api/books'
+import { Link } from 'react-router'
+import { deleteBook, listBooks } from '../api/books'
 import { ApiError } from '../api/client'
 import type { Book } from '../api/types'
 import { AppHeader } from '../components/AppHeader'
 import { coverColor, formatDate } from '../components/format'
+import { SharePanel } from '../components/SharePanel'
 import { Stars } from '../components/Stars'
 import styles from './MyShelfPage.module.css'
 
@@ -29,7 +31,29 @@ function LockIcon() {
   )
 }
 
-function BookRow({ book }: { book: Book }) {
+interface BookRowProps {
+  book: Book
+  onDeleted: (id: number) => void
+}
+
+function BookRow({ book, onDeleted }: BookRowProps) {
+  // Deleting is two clicks: "Delete" swaps the buttons for a confirmation.
+  const [confirming, setConfirming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function confirmDelete() {
+    setDeleting(true)
+    setError(null)
+    try {
+      await deleteBook(book.id)
+      onDeleted(book.id)
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : 'Could not delete the book.')
+      setDeleting(false)
+    }
+  }
+
   return (
     <li className={styles.row}>
       <div aria-hidden="true" className={styles.swatch} style={{ background: coverColor(book.title) }} />
@@ -53,6 +77,43 @@ function BookRow({ book }: { book: Book }) {
           <p className={styles.muted}>No note</p>
         )}
       </div>
+      <div className={styles.actions}>
+        {confirming ? (
+          <>
+            <span className={styles.confirmText}>Delete this book?</span>
+            <button type="button" className={styles.dangerButton} onClick={confirmDelete} disabled={deleting}>
+              {deleting ? 'Deleting...' : 'Yes, delete'}
+            </button>
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() => setConfirming(false)}
+              disabled={deleting}
+            >
+              Cancel
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to={`/shelf/${book.id}/edit`} className={styles.textButton} aria-label={`Edit ${book.title}`}>
+              Edit
+            </Link>
+            <button
+              type="button"
+              className={styles.dangerButton}
+              onClick={() => setConfirming(true)}
+              aria-label={`Delete ${book.title}`}
+            >
+              Delete
+            </button>
+          </>
+        )}
+      </div>
+      {error && (
+        <p className={`alert ${styles.rowError}`} role="alert">
+          {error}
+        </p>
+      )}
     </li>
   )
 }
@@ -91,6 +152,11 @@ export function MyShelfPage() {
     setAttempt((n) => n + 1)
   }
 
+  function handleDeleted(id: number) {
+    setBooks((current) => current.filter((book) => book.id !== id))
+    setTotal((count) => count - 1)
+  }
+
   async function showMore() {
     setLoadingMore(true)
     setError(null)
@@ -110,13 +176,32 @@ export function MyShelfPage() {
       <AppHeader />
       <main className={styles.main}>
         <section className={styles.heading}>
-          <h1 className={styles.pageTitle}>My shelf</h1>
-          {state === 'ready' && (
-            <p className={styles.count}>
-              {total} {total === 1 ? 'book' : 'books'} finished
-            </p>
-          )}
+          <div>
+            <h1 className={styles.pageTitle}>My shelf</h1>
+            {state === 'ready' && (
+              <p className={styles.count}>
+                {total} {total === 1 ? 'book' : 'books'} finished
+              </p>
+            )}
+          </div>
+          <Link to="/shelf/new" className="btn btn-primary">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add book
+          </Link>
         </section>
+
+        <SharePanel />
 
         {state === 'loading' && <p className="page-status">Loading your shelf...</p>}
 
@@ -135,6 +220,11 @@ export function MyShelfPage() {
           <section className={styles.empty}>
             <h2 className={styles.emptyTitle}>No books on your shelf yet</h2>
             <p className={styles.muted}>Books you finish will be listed here, most recent first.</p>
+            <p>
+              <Link to="/shelf/new" className="btn btn-outline">
+                Add your first book
+              </Link>
+            </p>
           </section>
         )}
 
@@ -146,7 +236,7 @@ export function MyShelfPage() {
             </div>
             <ul className={styles.list}>
               {books.map((book) => (
-                <BookRow key={book.id} book={book} />
+                <BookRow key={book.id} book={book} onDeleted={handleDeleted} />
               ))}
             </ul>
             <div className={styles.cardFoot}>

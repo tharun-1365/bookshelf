@@ -9,6 +9,8 @@ export interface AuthState {
   login: (credentials: Credentials) => Promise<void>
   register: (registration: Registration) => Promise<void>
   logout: () => Promise<void>
+  /** Switches the public shelf on or off for the logged-in user. */
+  setShelfPublic: (shelfPublic: boolean) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

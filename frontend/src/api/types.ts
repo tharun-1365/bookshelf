@@ -26,3 +26,20 @@ export interface BookPage {
   limit: number
   offset: number
 }
+
+/** What a logged-out visitor may see of a book: no notes. */
+export interface PublicBook {
+  id: number
+  title: string
+  author: string
+  rating: number | null
+  finished_on: string | null
+}
+
+export interface PublicShelf {
+  username: string
+  items: PublicBook[]
+  total: number
+  limit: number
+  offset: number
+}

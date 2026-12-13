@@ -43,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authApi.logout()
         setUser(null)
       },
+      setShelfPublic: async (shelfPublic) => setUser(await authApi.updateVisibility(shelfPublic)),
     }),
     [status, user],
   )

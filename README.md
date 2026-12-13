@@ -106,15 +106,21 @@ frontend/
     │   └── global.css     base styles, buttons, form fields
     ├── api/               the only code that calls the backend
     │   ├── client.ts      fetch wrapper, ApiError
-    │   ├── auth.ts        login, register, logout, current user
-    │   ├── books.ts       shelf requests
+    │   ├── auth.ts        login, register, logout, current user, visibility
+    │   ├── books.ts       own shelf: list, get, create, update, delete
+    │   ├── public.ts      public shelf of any user
     │   └── types.ts       TypeScript shapes of API responses
     ├── auth/
     │   ├── AuthContext.ts   useAuth() hook
     │   ├── AuthProvider.tsx holds the logged-in user for the whole app
     │   └── guards.tsx       RequireAuth / GuestOnly route wrappers
-    ├── components/        AppHeader, Logo, Stars, formatting helpers
-    └── pages/             AuthPage, MyShelfPage, NotFoundPage
+    ├── components/        AppHeader, SharePanel, BookCover, StarPicker, Stars, Logo
+    └── pages/
+        ├── AuthPage.tsx         /login, /register
+        ├── MyShelfPage.tsx      /shelf
+        ├── BookFormPage.tsx     /shelf/new, /shelf/:id/edit
+        ├── PublicShelfPage.tsx  /u/:username (no login needed)
+        └── NotFoundPage.tsx
 ```
 
 First-time setup and run (third terminal; database and backend must be running):
@@ -199,6 +205,6 @@ docker exec -it bookshelf-db psql -U bookshelf -d bookshelf   # SQL prompt
 - [x] Step 5 - shelf CRUD
 - [x] Step 6 - public shelf endpoint
 - [x] Step 7 - frontend skeleton (sign in, create account, read-only shelf)
-- [ ] Step 8 - frontend shelf pages
+- [x] Step 8 - frontend shelf pages (add, edit, delete, public page, visibility)
 - [ ] Step 9 - hardening
 - [ ] Step 10 - deployment

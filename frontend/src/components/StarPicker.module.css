@@ -1,0 +1,18 @@
+.row {
+  display: flex;
+  gap: 4px;
+}
+.star {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-border-strong);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.star[data-filled='true'] {
+  color: var(--color-star);
+}

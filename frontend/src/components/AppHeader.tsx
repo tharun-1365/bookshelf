@@ -31,6 +31,11 @@ export function AppHeader() {
           <NavLink to="/shelf" className={styles.navLink}>
             My shelf
           </NavLink>
+          {user && (
+            <NavLink to={`/u/${user.username}`} className={styles.navLink}>
+              View public shelf
+            </NavLink>
+          )}
         </nav>
         <span className={styles.username}>@{user?.username}</span>
         <button type="button" className="btn btn-outline" onClick={handleLogout} disabled={busy}>
